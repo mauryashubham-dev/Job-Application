@@ -2,18 +2,13 @@ package com.skywins.Job.Application.company.impl;
 
 import static com.skywins.Job.Application.common.Access.*;
 
-import com.skywins.Job.Application.application.*;
-import com.skywins.Job.Application.application.dto.*;
-import com.skywins.Job.Application.company.*;
-import com.skywins.Job.Application.job.*;
-import com.skywins.Job.Application.notification.*;
-import com.skywins.Job.Application.review.*;
-import com.skywins.Job.Application.user.*;
-import java.util.*;
-import lombok.*;
-import org.springframework.http.*;
+import com.skywins.Job.Application.company.Company;
+import com.skywins.Job.Application.company.CompanyManagementService;
+import com.skywins.Job.Application.company.CompanyRepository;
+import com.skywins.Job.Application.user.User;
+import com.skywins.Job.Application.user.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 
 @org.springframework.stereotype.Service
 @Transactional

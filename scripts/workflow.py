@@ -121,4 +121,18 @@ assert len(call("user", "GET", "/notifications").json()) == 4
 call("company", "PUT", path, {**job, "closed": True})
 call("company", "PUT", path, {**job, "closed": False})
 call("user", "GET", "/users", expected=403)
+call(
+    "peer",
+    "POST",
+    "/resume",
+    files={"file": ("resume.pdf", original, "application/pdf")},
+)
+call("company", "PUT", path, {**job, "closed": True})
+call("peer", "POST", apply, {}, 400)
+call("company", "PUT", path, {**job, "closed": False})
+second = call("peer", "POST", apply, {}).json()["id"]
+call("company", "PUT", "/applications/" + str(second), dict(status="REJECTED"))
+note = call("peer", "GET", "/notifications").json()[0]["id"]
+call("user", "PUT", "/notifications/" + str(note), expected=403)
+call("peer", "PUT", "/notifications/" + str(note))
 print("Workflow checks passed")

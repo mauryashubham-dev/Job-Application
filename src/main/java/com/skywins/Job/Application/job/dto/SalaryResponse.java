@@ -25,7 +25,11 @@ public class SalaryResponse {
     if (numericSalary.isBlank()) {
       return null;
     }
-    return Integer.valueOf(numericSalary);
+    try {
+      return Integer.valueOf(numericSalary);
+    } catch (NumberFormatException invalidLegacyValue) {
+      return null;
+    }
   }
 
   private static String buildDisplay(Integer min, Integer max) {

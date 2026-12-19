@@ -49,6 +49,7 @@ public class JwtFilter extends OncePerRequestFilter {
     var account = users.findById(userId).orElse(null);
     if (account == null
         || Boolean.TRUE.equals(account.getDisabled())
+        || ("ADMIN".equals(role) && !Boolean.TRUE.equals(account.getAdminApproved()))
         || !role.equals(account.getRole())
         || !email.equals(account.getEmail())) {
       response.sendError(401);

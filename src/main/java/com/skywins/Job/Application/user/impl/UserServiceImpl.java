@@ -64,6 +64,8 @@ public class UserServiceImpl implements UserService {
   }
 
   public AuthResponse login(LoginRequest req) {
+    if (req.getEmail() == null || req.getPassword() == null)
+      throw new IllegalArgumentException("Invalid credentials");
 
     User user =
         userRepository
@@ -71,6 +73,7 @@ public class UserServiceImpl implements UserService {
             .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
     if (Boolean.TRUE.equals(user.getDisabled())
+        || ("ADMIN".equals(user.getRole()) && !Boolean.TRUE.equals(user.getAdminApproved()))
         || !encoder.matches(req.getPassword(), user.getPassword())) {
       throw new IllegalArgumentException("Invalid credentials");
     }

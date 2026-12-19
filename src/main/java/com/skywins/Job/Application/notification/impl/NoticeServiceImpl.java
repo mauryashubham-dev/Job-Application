@@ -2,19 +2,13 @@ package com.skywins.Job.Application.notification.impl;
 
 import static com.skywins.Job.Application.common.Access.*;
 
-import com.skywins.Job.Application.application.*;
-import com.skywins.Job.Application.application.dto.*;
-import com.skywins.Job.Application.company.*;
-import com.skywins.Job.Application.job.*;
-import com.skywins.Job.Application.notification.*;
-import com.skywins.Job.Application.review.*;
-import com.skywins.Job.Application.user.*;
-import java.nio.file.*;
-import java.util.*;
-import lombok.*;
-import org.springframework.http.*;
+import com.skywins.Job.Application.notification.Notice;
+import com.skywins.Job.Application.notification.NoticeRepository;
+import com.skywins.Job.Application.notification.NoticeService;
+import com.skywins.Job.Application.user.User;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 
 @org.springframework.stereotype.Service
 @Transactional

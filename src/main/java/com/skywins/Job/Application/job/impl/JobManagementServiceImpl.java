@@ -2,20 +2,16 @@ package com.skywins.Job.Application.job.impl;
 
 import static com.skywins.Job.Application.common.Access.*;
 
-import com.skywins.Job.Application.application.*;
-import com.skywins.Job.Application.application.dto.*;
-import com.skywins.Job.Application.company.*;
-import com.skywins.Job.Application.job.*;
+import com.skywins.Job.Application.company.Company;
+import com.skywins.Job.Application.company.CompanyRepository;
+import com.skywins.Job.Application.job.Job;
+import com.skywins.Job.Application.job.JobManagementService;
+import com.skywins.Job.Application.job.JobRepository;
 import com.skywins.Job.Application.job.dto.JobResponse;
-import com.skywins.Job.Application.notification.*;
-import com.skywins.Job.Application.review.*;
 import com.skywins.Job.Application.savedjob.SavedJobRepository;
-import com.skywins.Job.Application.user.*;
-import java.util.*;
-import lombok.*;
-import org.springframework.http.*;
+import com.skywins.Job.Application.user.User;
+import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 
 @org.springframework.stereotype.Service
 @Transactional
@@ -27,6 +23,10 @@ public class JobManagementServiceImpl implements JobManagementService {
 
   private void copy(Job j, Job d) {
     check(text(d.getTitle()) && text(d.getLocation()) && text(d.getDescription()));
+    if (d.getMinSalary() != null && d.getMaxSalary() != null) {
+      check(d.getMinSalary().matches("[0-9]{1,9}") && d.getMaxSalary().matches("[0-9]{1,9}"));
+      check(Integer.parseInt(d.getMinSalary()) <= Integer.parseInt(d.getMaxSalary()));
+    }
     if (d.getMinExperience() != null && d.getMaxExperience() != null)
       check(d.getMinExperience() >= 0 && d.getMaxExperience() >= d.getMinExperience());
     j.setTitle(d.getTitle());

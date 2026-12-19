@@ -22,6 +22,7 @@ public class User {
 
   @com.fasterxml.jackson.annotation.JsonIgnore private String password;
   private Boolean disabled;
+  @com.fasterxml.jackson.annotation.JsonIgnore private Boolean adminApproved;
   private String skills;
   private String experience;
   @com.fasterxml.jackson.annotation.JsonIgnore private String resumeKey;
