@@ -43,7 +43,9 @@ public class SavedJobController {
   }
 
   @PostMapping("/saved-jobs/{jobId}")
-  /** Saves a job for the current user. Repeating the same request is safe and returns saved=true. */
+  /**
+   * Saves a job for the current user. Repeating the same request is safe and returns saved=true.
+   */
   public ResponseEntity<?> saveJob(@PathVariable Long jobId, HttpServletRequest request) {
     try {
       Long userId = getUserId(request);

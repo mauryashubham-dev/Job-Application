@@ -24,7 +24,6 @@ public class ReviewController {
     return new ResponseEntity<>(ApiResponse.of(reviews, reviews.size()), HttpStatus.OK);
   }
 
-
   @GetMapping("/reviews/{reviewId}")
   public ResponseEntity<ReviewResponse> getReview(
       @PathVariable Long companyId, @PathVariable Long reviewId) {
@@ -34,6 +33,4 @@ public class ReviewController {
     }
     return new ResponseEntity<>(ReviewResponse.from(review), HttpStatus.OK);
   }
-
-
 }

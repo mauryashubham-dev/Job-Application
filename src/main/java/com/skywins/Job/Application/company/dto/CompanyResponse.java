@@ -38,7 +38,7 @@ public class CompanyResponse {
         buildInitial(company.getName()),
         Math.round(averageRating * 10.0) / 10.0,
         reviews.size(),
-        (int)jobs.stream().filter(j -> !Boolean.TRUE.equals(j.getClosed())).count());
+        (int) jobs.stream().filter(j -> !Boolean.TRUE.equals(j.getClosed())).count());
   }
 
   private static String buildInitial(String name) {

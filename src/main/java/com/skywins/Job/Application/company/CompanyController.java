@@ -23,9 +23,6 @@ public class CompanyController {
     return new ResponseEntity<>(ApiResponse.of(companies, companies.size()), HttpStatus.OK);
   }
 
-
-
-
   @GetMapping("/{id}")
   public ResponseEntity<CompanyResponse> getCompany(@PathVariable Long id) {
     Company company = companyService.getCompanyById(id);

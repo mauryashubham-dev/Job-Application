@@ -8,14 +8,18 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "review", uniqueConstraints=@UniqueConstraint(columnNames={"author_id","company_id"}))
+@Table(
+    name = "review",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"author_id", "company_id"}))
 @Getter
 @Setter
 public class Review {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-  @Column(name="author_id") private Long authorId;
+
+  @Column(name = "author_id")
+  private Long authorId;
 
   @Column(name = "title")
   private String title;
@@ -51,6 +55,4 @@ public class Review {
   @JsonIgnore @ManyToOne private Company company;
 
   public Review() {}
-
-
 }

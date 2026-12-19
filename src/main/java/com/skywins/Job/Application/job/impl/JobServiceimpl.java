@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 public class JobServiceimpl implements JobService {
   JobRepository jobRepository;
 
-
   public JobServiceimpl(JobRepository jobRepository) {
     this.jobRepository = jobRepository;
   }

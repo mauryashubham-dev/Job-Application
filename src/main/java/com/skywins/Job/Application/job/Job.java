@@ -24,6 +24,7 @@ public class Job {
 
   @Column(name = "title")
   private String title;
+
   private Boolean closed;
   private Boolean removed;
 
@@ -70,5 +71,4 @@ public class Job {
   @JoinColumn(name = "company")
   @JsonIgnoreProperties("jobs")
   private Company company;
-
 }

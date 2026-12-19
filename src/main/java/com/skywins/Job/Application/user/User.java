@@ -25,7 +25,10 @@ public class User {
   private String skills;
   private String experience;
   @com.fasterxml.jackson.annotation.JsonIgnore private String resumeKey;
-  public boolean isResumeAvailable(){return resumeKey != null;}
+
+  public boolean isResumeAvailable() {
+    return resumeKey != null;
+  }
 
   private String role;
 

@@ -22,7 +22,6 @@ public class JobController {
     return ResponseEntity.ok(ApiResponse.of(jobs, jobs.size()));
   }
 
-
   @GetMapping("/jobs/{id}")
   public ResponseEntity<JobResponse> getJobById(@PathVariable Long id) {
     Job job = jobService.getJobById(id);
@@ -30,6 +29,4 @@ public class JobController {
     if (job != null) return new ResponseEntity<>(JobResponse.from(job), HttpStatus.OK);
     return new ResponseEntity<>(HttpStatus.NOT_FOUND);
   }
-
-
 }
