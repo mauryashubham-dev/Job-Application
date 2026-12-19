@@ -10,6 +10,8 @@ import java.io.IOException;
 
 public class JwtFilter extends OncePerRequestFilter {
 
+    private final com.skywins.Job.Application.user.UserRepository users;
+    public JwtFilter(com.skywins.Job.Application.user.UserRepository users){this.users=users;}
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
         // Allow preflight CORS requests
@@ -39,6 +41,12 @@ public class JwtFilter extends OncePerRequestFilter {
         String email = JwtUtil.extactUserEmail(token);
         String role = JwtUtil.extractUserRole(token);
 
+        var account=users.findById(userId).orElse(null);
+        if(account==null || Boolean.TRUE.equals(account.getDisabled()) || !role.equals(account.getRole()) || !email.equals(account.getEmail())){
+            response.sendError(401);
+            return;
+        }
+        request.setAttribute("account",account);
         request.setAttribute("userId", userId);
         request.setAttribute("email", email);
         request.setAttribute("role", role);
@@ -50,7 +58,7 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
 
-        return request.getRequestURI().startsWith("/api/auth")
+        return request.getServletPath().matches("/api/auth/(login|signup)")
                 || request.getMethod().equalsIgnoreCase("OPTIONS");
     }
 }

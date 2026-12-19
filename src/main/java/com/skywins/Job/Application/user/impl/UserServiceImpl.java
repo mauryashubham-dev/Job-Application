@@ -7,21 +7,32 @@ import com.skywins.Job.Application.security.JwtUtil;
 import com.skywins.Job.Application.user.User;
 import com.skywins.Job.Application.user.UserRepository;
 import com.skywins.Job.Application.user.UserService;
-import java.util.UUID;
+import com.skywins.Job.Application.company.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserServiceImpl implements UserService {
 
-  private UserRepository userRepository;
+  private final CompanyRepository companies;
+  private final UserRepository userRepository;
   private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-  public UserServiceImpl(UserRepository userRepository) {
+  public UserServiceImpl(UserRepository userRepository, CompanyRepository companies) {
+    this.companies=companies;
     this.userRepository = userRepository;
   }
 
+  @Transactional
   public AuthResponse signup(SignupRequest req) {
+    if(req.getName()==null || req.getName().isBlank() || req.getName().length()>100 ||
+       req.getEmail()==null || !req.getEmail().matches("[^ @]+@[^ @]+[.][^ @]+") ||
+       req.getPassword()==null || req.getPassword().length()<8 || req.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)
+       throw new IllegalArgumentException("Provide a name, valid email and password of 8–72 bytes");
+    if(req.getRole()!=null && !java.util.Set.of("COMPANY","USER").contains(req.getRole()) || req.getCompanyId()!=null)
+       throw new IllegalArgumentException("Invalid account type");
+    req.setEmail(req.getEmail().toLowerCase());
     if (userRepository.findByEmail(req.getEmail()).isPresent()) {
       throw new IllegalArgumentException("Email already exists");
     }
@@ -30,11 +41,17 @@ public class UserServiceImpl implements UserService {
     user.setName(req.getName());
     user.setEmail(req.getEmail().toLowerCase());
     user.setRole(req.getRole() == null ? "USER" : req.getRole());
-    user.setCompanyId(req.getCompanyId());
+
     user.setPassword(encoder.encode(req.getPassword()));
 
     User savedUser = userRepository.save(user);
 
+    if("COMPANY".equals(savedUser.getRole())){
+      Company c=new Company();
+      c.setOwnerId(savedUser.getId());
+      c.setName(savedUser.getName());
+      savedUser.setCompanyId(companies.save(c).getId());
+    }
     String token = JwtUtil.generateToken(savedUser.getId(), savedUser.getEmail(), savedUser.getRole());
 
     return new AuthResponse("User created", token, savedUser.getId(), savedUser.getRole());
@@ -45,9 +62,9 @@ public class UserServiceImpl implements UserService {
     User user =
         userRepository
             .findByEmail(req.getEmail().toLowerCase())
-            .orElseThrow(() -> new IllegalArgumentException("Invalid email"));
+            .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
-    if (!encoder.matches(req.getPassword(), user.getPassword())) {
+    if (Boolean.TRUE.equals(user.getDisabled()) || !encoder.matches(req.getPassword(), user.getPassword())) {
       throw new IllegalArgumentException("Invalid credentials");
     }
 

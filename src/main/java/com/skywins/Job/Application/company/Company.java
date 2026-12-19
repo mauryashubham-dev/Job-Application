@@ -22,6 +22,7 @@ public class Company implements Serializable {
 
   @Column(name = "company_name")
   private String name;
+  private Long ownerId;
 
   @Column(name = "company_description")
   private String description;

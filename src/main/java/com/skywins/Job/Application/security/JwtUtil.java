@@ -11,8 +11,12 @@ import java.util.Date;
 public class JwtUtil {
 
     // Secret key used to sign JWT
-    private static final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-
+    private static final Key SECRET_KEY = signingKey();
+    private static Key signingKey(){
+        String secret=System.getenv("JWT_SECRET");
+        return secret==null ? Keys.secretKeyFor(SignatureAlgorithm.HS256)
+            : Keys.hmacShaKeyFor(java.util.Base64.getDecoder().decode(secret));
+    }
     // Token validity
     private static final long EXPIRATION_TIME = 1000 * 60 * 60 * 12;
 

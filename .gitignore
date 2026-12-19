@@ -47,3 +47,6 @@ Thumbs.db
 
 ### Maven Wrapper ###
 !.mvn/wrapper/maven-wrapper.jar
+
+.env
+.portal-resumes/

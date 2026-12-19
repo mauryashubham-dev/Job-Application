@@ -20,7 +20,12 @@ public class User {
   @Column(unique = true, nullable = false)
   private String email;
 
-  private String password;
+  @com.fasterxml.jackson.annotation.JsonIgnore private String password;
+  private Boolean disabled;
+  private String skills;
+  private String experience;
+  @com.fasterxml.jackson.annotation.JsonIgnore private String resumeKey;
+  public boolean isResumeAvailable(){return resumeKey != null;}
 
   private String role;
 
