@@ -14,6 +14,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class JobResponse {
   private Long id;
+  private boolean closed;
   private String title;
   private String description;
   private String minSalary;
@@ -34,6 +35,7 @@ public class JobResponse {
   public static JobResponse from(Job job) {
     return new JobResponse(
         job.getId(),
+        Boolean.TRUE.equals(job.getClosed()),
         job.getTitle(),
         job.getDescription(),
         job.getMinSalary(),

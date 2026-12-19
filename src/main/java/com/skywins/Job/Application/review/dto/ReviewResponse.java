@@ -11,6 +11,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class ReviewResponse {
   private Long id;
+  private Long authorId;
   private String title;
   private String description;
   private double rating;
@@ -27,6 +28,7 @@ public class ReviewResponse {
   public static ReviewResponse from(Review review) {
     return new ReviewResponse(
         review.getId(),
+        review.getAuthorId(),
         review.getTitle(),
         review.getDescription(),
         review.getRating(),

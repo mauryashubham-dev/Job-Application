@@ -8,13 +8,14 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "review")
+@Table(name = "review", uniqueConstraints=@UniqueConstraint(columnNames={"author_id","company_id"}))
 @Getter
 @Setter
 public class Review {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+  @Column(name="author_id") private Long authorId;
 
   @Column(name = "title")
   private String title;

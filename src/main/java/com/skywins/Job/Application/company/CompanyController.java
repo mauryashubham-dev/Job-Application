@@ -23,30 +23,8 @@ public class CompanyController {
     return new ResponseEntity<>(ApiResponse.of(companies, companies.size()), HttpStatus.OK);
   }
 
-  @PutMapping("/{id}")
-  public ResponseEntity<String> updateCompany(@PathVariable Long id, @RequestBody Company company) {
-    boolean updated = companyService.updateCompany(company, id);
-    if (updated) {
-      return new ResponseEntity<>("Company Updated Sucessfully", HttpStatus.OK);
-    }
-    return new ResponseEntity<>("Company Not Found", HttpStatus.NOT_FOUND);
-  }
 
-  @PostMapping()
-  public ResponseEntity<String> createCompany(@RequestBody Company company) {
-    companyService.createCompany(company);
-    return new ResponseEntity<>("Company Added Successfully", HttpStatus.OK);
-  }
 
-  @DeleteMapping("/{id}")
-  public ResponseEntity<String> deleteCompany(@PathVariable Long id) {
-    boolean isDeleted = companyService.deleteCompanyById(id);
-    if (isDeleted) {
-      return new ResponseEntity<>("Company Successfully Deleted", HttpStatus.OK);
-    } else {
-      return new ResponseEntity<>("Company Not Found", HttpStatus.NOT_FOUND);
-    }
-  }
 
   @GetMapping("/{id}")
   public ResponseEntity<CompanyResponse> getCompany(@PathVariable Long id) {

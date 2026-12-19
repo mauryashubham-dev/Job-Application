@@ -8,6 +8,7 @@ import java.util.List;
 import lombok.*;
 
 @Entity
+@org.hibernate.annotations.SQLRestriction("removed is null or removed=false")
 @Table(name = "job")
 @Getter
 @Setter
@@ -23,6 +24,8 @@ public class Job {
 
   @Column(name = "title")
   private String title;
+  private Boolean closed;
+  private Boolean removed;
 
   @Column(name = "description")
   private String description;

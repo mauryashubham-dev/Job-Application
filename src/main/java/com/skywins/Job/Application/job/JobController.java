@@ -22,12 +22,6 @@ public class JobController {
     return ResponseEntity.ok(ApiResponse.of(jobs, jobs.size()));
   }
 
-  @PostMapping("/jobs")
-  public ResponseEntity<String> createJob(@RequestBody Job job) {
-    System.out.println("Inside Controller");
-    jobService.createJob(job);
-    return new ResponseEntity<>("Job Added Successfully", HttpStatus.CREATED);
-  }
 
   @GetMapping("/jobs/{id}")
   public ResponseEntity<JobResponse> getJobById(@PathVariable Long id) {
@@ -37,22 +31,5 @@ public class JobController {
     return new ResponseEntity<>(HttpStatus.NOT_FOUND);
   }
 
-  @DeleteMapping("/jobs/{id}")
-  public ResponseEntity<String> deleteJobById(@PathVariable Long id) {
-    boolean deleted = jobService.deleteJobById(id);
-    if (deleted) {
-      return new ResponseEntity<>("Job Deleted Successfully", HttpStatus.OK);
-    }
-    return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-  }
 
-  @PutMapping("/jobs/{id}")
-  //    @RequestMapping(value = "/jobs/{id}", method = RequestMethod.PUT)
-  public ResponseEntity<String> updateJob(@PathVariable Long id, @RequestBody Job updatedJob) {
-    boolean updated = jobService.updateJob(id, updatedJob);
-    if (updated) {
-      return new ResponseEntity<>("Job Updated Successfully!", HttpStatus.OK);
-    }
-    return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-  }
 }

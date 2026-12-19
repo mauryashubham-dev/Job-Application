@@ -24,17 +24,6 @@ public class ReviewController {
     return new ResponseEntity<>(ApiResponse.of(reviews, reviews.size()), HttpStatus.OK);
   }
 
-  @PostMapping("/reviews")
-  public ResponseEntity<String> addReview(
-      @PathVariable Long companyId, @RequestBody Review review) {
-    boolean isReviewSaved = reviewService.addReview(companyId, review);
-    if (isReviewSaved) {
-
-      return new ResponseEntity<>("Review Added Successfully", HttpStatus.OK);
-    } else {
-      return new ResponseEntity<>("Review Not Saved", HttpStatus.NOT_FOUND);
-    }
-  }
 
   @GetMapping("/reviews/{reviewId}")
   public ResponseEntity<ReviewResponse> getReview(
@@ -46,29 +35,5 @@ public class ReviewController {
     return new ResponseEntity<>(ReviewResponse.from(review), HttpStatus.OK);
   }
 
-  @PutMapping("/reviews/{reviewId}")
-  public ResponseEntity<String> updateReview(
-      @PathVariable Long companyId,
-      @PathVariable Long reviewId,
-      @RequestBody Review updatedReview) {
-    boolean isReviewUpdated = reviewService.updateReview(companyId, reviewId, updatedReview);
-    if (isReviewUpdated) {
 
-      return new ResponseEntity<>("Review updated successfully", HttpStatus.OK);
-    } else {
-      return new ResponseEntity<>("Review not updated", HttpStatus.NOT_FOUND);
-    }
-  }
-
-  @DeleteMapping("/reviews/{reviewId}")
-  public ResponseEntity<String> deleteReview(
-      @PathVariable Long companyId, @PathVariable Long reviewId) {
-    boolean isReviewDeleted = reviewService.deleteReview(companyId, reviewId);
-    if (isReviewDeleted) {
-      return new ResponseEntity<>("Review deleted successfully", HttpStatus.OK);
-
-    } else {
-      return new ResponseEntity<>("Review not deleted", HttpStatus.NOT_FOUND);
-    }
-  }
 }

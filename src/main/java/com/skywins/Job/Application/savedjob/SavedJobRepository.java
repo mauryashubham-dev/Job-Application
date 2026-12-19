@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface SavedJobRepository extends JpaRepository<SavedJob, Long> {
+  void deleteByJobId(Long jobId);
   /** Loads saved jobs newest first for the saved-jobs page. */
   List<SavedJob> findByUserIdOrderByCreatedAtDesc(Long userId);
 
