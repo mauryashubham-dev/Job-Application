@@ -1,6 +1,5 @@
-package com.skywins.Job.Application.profile;
+package com.skywins.Job.Application.user;
 
-import com.skywins.Job.Application.user.User;
 import java.io.IOException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,38 +18,38 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
-public class ProfileController {
-  private final ProfileService service;
+public class UserController {
+  private final UserService userService;
 
   @GetMapping("/me")
-  public User me(@RequestAttribute User account) {
-    return service.me(account);
+  public User getProfile(@RequestAttribute User account) {
+    return userService.getProfile(account);
   }
 
   @PutMapping("/me")
-  public void profile(@RequestAttribute User account, @RequestBody User input) {
-    service.profile(account, input);
+  public void updateProfile(@RequestAttribute User account, @RequestBody User input) {
+    userService.updateProfile(account, input);
   }
 
   @GetMapping("/users")
-  public List<User> list(@RequestAttribute User account) {
-    return service.list(account);
+  public List<User> getAllUsers(@RequestAttribute User account) {
+    return userService.getAllUsers(account);
   }
 
   @PutMapping("/users/{id}/disabled")
-  public void disable(
+  public void setDisabled(
       @RequestAttribute User account, @PathVariable Long id, @RequestBody boolean disabled) {
-    service.disable(account, id, disabled);
+    userService.setDisabled(account, id, disabled);
   }
 
   @PostMapping("/resume")
-  public void upload(@RequestAttribute User account, @RequestParam MultipartFile file)
+  public void uploadResume(@RequestAttribute User account, @RequestParam MultipartFile file)
       throws IOException {
-    service.upload(account, file);
+    userService.uploadResume(account, file);
   }
 
   @GetMapping("/resume")
-  public ResponseEntity<byte[]> mine(@RequestAttribute User account) throws IOException {
-    return service.mine(account);
+  public ResponseEntity<byte[]> downloadResume(@RequestAttribute User account) throws IOException {
+    return userService.downloadResume(account);
   }
 }

@@ -1,5 +1,7 @@
 package com.skywins.Job.Application.user.impl;
 
+import static com.skywins.Job.Application.common.Access.*;
+
 import com.skywins.Job.Application.auth.AuthResponse;
 import com.skywins.Job.Application.auth.LoginRequest;
 import com.skywins.Job.Application.auth.SignupRequest;
@@ -8,9 +10,22 @@ import com.skywins.Job.Application.security.JwtUtil;
 import com.skywins.Job.Application.user.User;
 import com.skywins.Job.Application.user.UserRepository;
 import com.skywins.Job.Application.user.UserService;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -81,5 +96,72 @@ public class UserServiceImpl implements UserService {
     String token = JwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole());
 
     return new AuthResponse("Login successful", token, user.getId(), user.getRole());
+  }
+
+  @Value("${portal.resumes:.portal-resumes}")
+  private Path directory;
+
+  private ResponseEntity<byte[]> pdf(String key) throws IOException {
+    if (key == null || !Files.isRegularFile(directory.resolve(key)))
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .cacheControl(CacheControl.noStore())
+        .header("Content-Disposition", "attachment; filename=resume.pdf")
+        .body(Files.readAllBytes(directory.resolve(key)));
+  }
+
+  @Override
+  @Transactional
+  public User getProfile(User account) {
+    return account;
+  }
+
+  @Override
+  @Transactional
+  public void updateProfile(User account, User input) {
+    check(text(input.getName()));
+    account = require(userRepository.findById(account.getId()));
+    account.setName(input.getName());
+    account.setSkills(input.getSkills());
+    account.setExperience(input.getExperience());
+    userRepository.save(account);
+  }
+
+  @Override
+  @Transactional
+  public List<User> getAllUsers(User account) {
+    allow(admin(account));
+    return userRepository.findAll();
+  }
+
+  @Override
+  @Transactional
+  public void setDisabled(User account, Long id, boolean disabled) {
+    allow(admin(account));
+    User target = require(userRepository.findById(id));
+    allow(!admin(target));
+    target.setDisabled(disabled);
+  }
+
+  @Override
+  @Transactional
+  public void uploadResume(User account, MultipartFile file) throws IOException {
+    allow("USER".equals(account.getRole()));
+    check(file.getSize() <= 3145728 && file.getSize() > 5);
+    byte[] bytes = file.getBytes();
+    check(new String(bytes, 0, 5, java.nio.charset.StandardCharsets.US_ASCII).equals("%PDF-"));
+    Files.createDirectories(directory);
+    String key = UUID.randomUUID() + ".pdf";
+    Files.write(directory.resolve(key), bytes, StandardOpenOption.CREATE_NEW);
+    account = require(userRepository.findById(account.getId()));
+    account.setResumeKey(key);
+    userRepository.save(account);
+  }
+
+  @Override
+  @Transactional
+  public ResponseEntity<byte[]> downloadResume(User account) throws IOException {
+    return pdf(account.getResumeKey());
   }
 }
