@@ -2,6 +2,7 @@ package com.skywins.Job.Application.job;
 
 import com.skywins.Job.Application.common.ApiResponse;
 import com.skywins.Job.Application.job.dto.JobResponse;
+import com.skywins.Job.Application.user.User;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,5 +29,21 @@ public class JobController {
 
     if (job != null) return new ResponseEntity<>(JobResponse.from(job), HttpStatus.OK);
     return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+  }
+
+  @PostMapping("/jobs")
+  public JobResponse createJob(@RequestAttribute User account, @RequestBody Job data) {
+    return jobService.createJob(account, data);
+  }
+
+  @PutMapping("/jobs/{id}")
+  public JobResponse updateJob(
+      @RequestAttribute User account, @PathVariable Long id, @RequestBody Job data) {
+    return jobService.updateJob(account, id, data);
+  }
+
+  @DeleteMapping("/jobs/{id}")
+  public void deleteJobById(@RequestAttribute User account, @PathVariable Long id) {
+    jobService.deleteJobById(account, id);
   }
 }

@@ -2,6 +2,7 @@ package com.skywins.Job.Application.review;
 
 import com.skywins.Job.Application.common.ApiResponse;
 import com.skywins.Job.Application.review.dto.ReviewResponse;
+import com.skywins.Job.Application.user.User;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,5 +33,26 @@ public class ReviewController {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
     return new ResponseEntity<>(ReviewResponse.from(review), HttpStatus.OK);
+  }
+
+  @PostMapping("/reviews")
+  public ReviewResponse addReview(
+      @RequestAttribute User account, @PathVariable Long companyId, @RequestBody Review data) {
+    return reviewService.addReview(account, companyId, data);
+  }
+
+  @PutMapping("/reviews/{id}")
+  public ReviewResponse updateReview(
+      @RequestAttribute User account,
+      @PathVariable Long companyId,
+      @PathVariable Long id,
+      @RequestBody Review data) {
+    return reviewService.updateReview(account, companyId, id, data);
+  }
+
+  @DeleteMapping("/reviews/{id}")
+  public void deleteReview(
+      @RequestAttribute User account, @PathVariable Long companyId, @PathVariable Long id) {
+    reviewService.deleteReview(account, companyId, id);
   }
 }

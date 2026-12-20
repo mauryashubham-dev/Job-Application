@@ -2,6 +2,7 @@ package com.skywins.Job.Application.company;
 
 import com.skywins.Job.Application.common.ApiResponse;
 import com.skywins.Job.Application.company.dto.CompanyResponse;
+import com.skywins.Job.Application.user.User;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,5 +32,27 @@ public class CompanyController {
     } else {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
+  }
+
+  @PostMapping
+  public Company createCompany(@RequestAttribute User account, @RequestBody Company data) {
+    return companyService.createCompany(account, data);
+  }
+
+  @PutMapping("/{id}")
+  public void updateCompany(
+      @RequestAttribute User account, @PathVariable Long id, @RequestBody Company data) {
+    companyService.updateCompany(account, id, data);
+  }
+
+  @DeleteMapping("/{id}")
+  public void deleteCompanyById(@RequestAttribute User account, @PathVariable Long id) {
+    companyService.deleteCompanyById(account, id);
+  }
+
+  @PutMapping("/{id}/owner/{userId}")
+  public void assignOwner(
+      @RequestAttribute User account, @PathVariable Long id, @PathVariable Long userId) {
+    companyService.assignOwner(account, id, userId);
   }
 }
