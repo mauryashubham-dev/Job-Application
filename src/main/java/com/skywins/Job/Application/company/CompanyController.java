@@ -2,6 +2,7 @@ package com.skywins.Job.Application.company;
 
 import com.skywins.Job.Application.common.ApiResponse;
 import com.skywins.Job.Application.company.dto.CompanyResponse;
+import com.skywins.Job.Application.user.User;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,31 +24,6 @@ public class CompanyController {
     return new ResponseEntity<>(ApiResponse.of(companies, companies.size()), HttpStatus.OK);
   }
 
-  @PutMapping("/{id}")
-  public ResponseEntity<String> updateCompany(@PathVariable Long id, @RequestBody Company company) {
-    boolean updated = companyService.updateCompany(company, id);
-    if (updated) {
-      return new ResponseEntity<>("Company Updated Sucessfully", HttpStatus.OK);
-    }
-    return new ResponseEntity<>("Company Not Found", HttpStatus.NOT_FOUND);
-  }
-
-  @PostMapping()
-  public ResponseEntity<String> createCompany(@RequestBody Company company) {
-    companyService.createCompany(company);
-    return new ResponseEntity<>("Company Added Successfully", HttpStatus.OK);
-  }
-
-  @DeleteMapping("/{id}")
-  public ResponseEntity<String> deleteCompany(@PathVariable Long id) {
-    boolean isDeleted = companyService.deleteCompanyById(id);
-    if (isDeleted) {
-      return new ResponseEntity<>("Company Successfully Deleted", HttpStatus.OK);
-    } else {
-      return new ResponseEntity<>("Company Not Found", HttpStatus.NOT_FOUND);
-    }
-  }
-
   @GetMapping("/{id}")
   public ResponseEntity<CompanyResponse> getCompany(@PathVariable Long id) {
     Company company = companyService.getCompanyById(id);
@@ -56,5 +32,27 @@ public class CompanyController {
     } else {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
+  }
+
+  @PostMapping
+  public Company createCompany(@RequestAttribute User account, @RequestBody Company data) {
+    return companyService.createCompany(account, data);
+  }
+
+  @PutMapping("/{id}")
+  public void updateCompany(
+      @RequestAttribute User account, @PathVariable Long id, @RequestBody Company data) {
+    companyService.updateCompany(account, id, data);
+  }
+
+  @DeleteMapping("/{id}")
+  public void deleteCompanyById(@RequestAttribute User account, @PathVariable Long id) {
+    companyService.deleteCompanyById(account, id);
+  }
+
+  @PutMapping("/{id}/owner/{userId}")
+  public void assignOwner(
+      @RequestAttribute User account, @PathVariable Long id, @PathVariable Long userId) {
+    companyService.assignOwner(account, id, userId);
   }
 }

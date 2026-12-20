@@ -6,8 +6,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class FilterConfig {
 
-    @Bean
-    public JwtFilter jwtFilter(){
-        return new JwtFilter();
-    }
+  @Bean
+  public JwtFilter jwtFilter(com.skywins.Job.Application.user.UserRepository users) {
+    return new JwtFilter(users);
+  }
 }

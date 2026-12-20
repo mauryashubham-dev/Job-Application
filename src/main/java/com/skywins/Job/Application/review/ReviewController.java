@@ -2,6 +2,7 @@ package com.skywins.Job.Application.review;
 
 import com.skywins.Job.Application.common.ApiResponse;
 import com.skywins.Job.Application.review.dto.ReviewResponse;
+import com.skywins.Job.Application.user.User;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,18 +25,6 @@ public class ReviewController {
     return new ResponseEntity<>(ApiResponse.of(reviews, reviews.size()), HttpStatus.OK);
   }
 
-  @PostMapping("/reviews")
-  public ResponseEntity<String> addReview(
-      @PathVariable Long companyId, @RequestBody Review review) {
-    boolean isReviewSaved = reviewService.addReview(companyId, review);
-    if (isReviewSaved) {
-
-      return new ResponseEntity<>("Review Added Successfully", HttpStatus.OK);
-    } else {
-      return new ResponseEntity<>("Review Not Saved", HttpStatus.NOT_FOUND);
-    }
-  }
-
   @GetMapping("/reviews/{reviewId}")
   public ResponseEntity<ReviewResponse> getReview(
       @PathVariable Long companyId, @PathVariable Long reviewId) {
@@ -46,29 +35,24 @@ public class ReviewController {
     return new ResponseEntity<>(ReviewResponse.from(review), HttpStatus.OK);
   }
 
-  @PutMapping("/reviews/{reviewId}")
-  public ResponseEntity<String> updateReview(
-      @PathVariable Long companyId,
-      @PathVariable Long reviewId,
-      @RequestBody Review updatedReview) {
-    boolean isReviewUpdated = reviewService.updateReview(companyId, reviewId, updatedReview);
-    if (isReviewUpdated) {
-
-      return new ResponseEntity<>("Review updated successfully", HttpStatus.OK);
-    } else {
-      return new ResponseEntity<>("Review not updated", HttpStatus.NOT_FOUND);
-    }
+  @PostMapping("/reviews")
+  public ReviewResponse addReview(
+      @RequestAttribute User account, @PathVariable Long companyId, @RequestBody Review data) {
+    return reviewService.addReview(account, companyId, data);
   }
 
-  @DeleteMapping("/reviews/{reviewId}")
-  public ResponseEntity<String> deleteReview(
-      @PathVariable Long companyId, @PathVariable Long reviewId) {
-    boolean isReviewDeleted = reviewService.deleteReview(companyId, reviewId);
-    if (isReviewDeleted) {
-      return new ResponseEntity<>("Review deleted successfully", HttpStatus.OK);
+  @PutMapping("/reviews/{id}")
+  public ReviewResponse updateReview(
+      @RequestAttribute User account,
+      @PathVariable Long companyId,
+      @PathVariable Long id,
+      @RequestBody Review data) {
+    return reviewService.updateReview(account, companyId, id, data);
+  }
 
-    } else {
-      return new ResponseEntity<>("Review not deleted", HttpStatus.NOT_FOUND);
-    }
+  @DeleteMapping("/reviews/{id}")
+  public void deleteReview(
+      @RequestAttribute User account, @PathVariable Long companyId, @PathVariable Long id) {
+    reviewService.deleteReview(account, companyId, id);
   }
 }

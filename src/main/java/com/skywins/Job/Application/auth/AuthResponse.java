@@ -9,5 +9,10 @@ public class AuthResponse {
   private String message;
   private String token;
   private Long userid;
+
+  public Long getId() {
+    return userid;
+  }
+
   private String role;
 }
