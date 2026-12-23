@@ -54,3 +54,14 @@ Applications snapshot the profile and PDF key. Replacements retain earlier files
 ## Test
 
 Run sh mvnw -Dspotless.skip=true test with database settings. For integration testing start a disposable API and database, install Python requests and reportlab, then run python scripts/workflow.py. PORTAL_API defaults to http://127.0.0.1:8080/api. The test creates accounts, jobs, reviews, files and decisions and leaves them in that disposable environment. Never point it at production.
+
+## Optional demo data
+
+Use a test database with the existing portal schema. Back up first. The app can accept real applications on open demo jobs, including résumé data, so keep the demo separate from public recruitment. No accounts are created. Demo companies have no employer owner and reviews have no author.
+
+1. In TiDB SQL Editor select the intended branch and database. Run `SELECT DATABASE();` and `SHOW TABLES;` to check the target.
+2. Run [seed-demo.sql](scripts/seed-demo.sql) in order in one session with no concurrent writes. Stop on error and run `ROLLBACK;` before retrying. The script skips existing matches on sequential reruns. Do not edit demo names or markers before rerunning.
+3. Run [verify-demo.sql](scripts/verify-demo.sql). Expect 50 companies, 250 jobs (225 open), 750 skill links and 150 reviews. Refresh the app connected to that database and search for `[Demo]`.
+4. For removal only, back up and run [cleanup-demo.sql](scripts/cleanup-demo.sql) in the same database with writes paused. It skips owned or account-linked companies and those with applications or saved jobs. It leaves unrelated records intact. Verify again and inspect any remaining demo rows.
+
+These scripts run manually. Deploying the backend does not import them.
