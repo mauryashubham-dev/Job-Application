@@ -54,3 +54,15 @@ Applications snapshot the profile and PDF key. Replacements retain earlier files
 ## Test
 
 Run sh mvnw -Dspotless.skip=true test with database settings. For integration testing start a disposable API and database, install Python requests and reportlab, then run python scripts/workflow.py. PORTAL_API defaults to http://127.0.0.1:8080/api. The test creates accounts, jobs, reviews, files and decisions and leaves them in that disposable environment. Never point it at production.
+
+## Workspace pagination
+
+Deploy the API before the matching client. Existing GET contracts are unchanged. The authenticated, read-only POST endpoint `/api/workspace/{view}` accepts JSON so the existing Netlify proxy can forward search and paging without query strings.
+
+```json
+{"page":0,"size":10,"summary":true,"search":"Java","work":"Hybrid","years":3,"pay":800000}
+```
+
+- Use zero-based pages and a size of 10, 20, 50 or 100. Results include `items`, filtered `total`, the effective `page` and unread count. An out-of-range page returns the last available page.
+- Jobs, saved listings and hiring use `jobs`, `saved` and `dashboard`. Optional filters include `place`, `kind` (employment), `work`, `years`, `pay` (annual minimum) and `company` (ID). Set `oldest` to true to reverse job ordering. Set `summary` on first load and after writes to refresh account details, unfiltered metrics and filter choices.
+- Other views are `companies`, `reviews`, `applications` (optional `stage`), `notifications`, `users` and `profile`. Company drawers request `openings` and `feedback` with a company ID. Account identity and hiring access are derived from the authenticated user.
