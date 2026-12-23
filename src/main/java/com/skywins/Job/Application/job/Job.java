@@ -53,6 +53,7 @@ public class Job {
   private Integer maxExperience;
 
   @ElementCollection
+  @org.hibernate.annotations.BatchSize(size = 100)
   @CollectionTable(name = "job_skills", joinColumns = @JoinColumn(name = "job_id"))
   @Column(name = "skill")
   private List<String> skills;
